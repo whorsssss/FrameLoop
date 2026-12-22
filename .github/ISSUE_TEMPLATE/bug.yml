@@ -1,0 +1,27 @@
+name: Report a bug
+description: Tell us how to reproduce a problem in FrameLoop.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: This issue is public. Remove personal information from screenshots and logs.
+  - type: input
+    id: version
+    attributes:
+      label: FrameLoop and Windows versions
+      placeholder: FrameLoop 2.4.0, Windows 11
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include shortcuts, display scaling, monitor layout or output format if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened and what did you expect?
+    validations:
+      required: true

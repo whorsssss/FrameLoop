@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>FrameLoop</title
+  ><link rel="stylesheet" href="style.css" />
+  <body data-mode="idle">
+    <section id="settings" class="glass">
+      <header>
+        <span class="brand" data-icon="logo"></span>FrameLoop
+        <div id="languages" class="seg">
+          <button data-lang="ru">RU</button><button data-lang="en">ENG</button>
+        </div>
+        <span class="grow"></span
+        ><button
+          class="bare"
+          data-icon="minus"
+          data-act="hide"
+          title="Свернуть в трей"
+        ></button
+        ><button
+          class="bare"
+          data-icon="close"
+          data-act="hide"
+          title="Закрыть настройки"
+        ></button>
+      </header>
+      <main>
+        <h1>Горячие клавиши</h1>
+        <p id="summary">
+          Нажмите клавиши для проверки или сразу включите назначения.
+        </p>
+        <div class="group">
+          <div class="row">
+            <span class="tile" data-icon="crop"></span>
+            <div class="grow">
+              <b>Захват области</b><small id="ev1">FrameLoop</small>
+            </div>
+            <select id="combo" aria-label="Клавиши FrameLoop">
+              <option value="44">Print Screen</option>
+              <option value="1881">Ctrl + Alt + Shift + Y</option>
+              <option value="3155">Win + Shift + S</option>
+            </select>
+          </div>
+          <div class="row">
+            <span class="tile" data-icon="feather"></span>
+            <div class="grow">
+              <b>Old screenshot</b
+              ><small id="ev2">Цифровой блок останется включён</small>
+            </div>
+            <input
+              readonly
+              id="old"
+              aria-label="Old screenshot"
+              placeholder="Отключено"
+            /><button
+              id="clearOld"
+              title="Отключить"
+              data-icon="close"
+            ></button>
+          </div>
+        </div>
+        <div id="state">
+          <span data-icon="info"></span><span id="detail"></span>
+        </div>
+        <div class="bottom">
+          <button data-act="shot" data-icon="crop">Выделить область</button
+          ><span class="grow">Применить и запускать при входе в Windows</span
+          ><button data-act="apply" class="primary" id="apply">
+            Включить и свернуть
+          </button>
+        </div>
+      </main>
+      <footer>
+        <span class="version">FrameLoop 2.4</span>
+        <button class="link" data-act="bug">Сообщить об ошибке</button>
+        <button class="link" data-act="idea">Предложить улучшение</button
+        ><span class="grow"></span
+        ><button class="link" data-act="reset" data-icon="undo">
+          Вернуть назначения</button
+        ><button class="link" data-act="exit">Выйти из FrameLoop</button>
+      </footer>
+    </section>
+    <section id="capture">
+      <canvas id="background"></canvas>
+      <div id="shade"></div>
+      <div id="hint" class="glass">Выделите область <kbd>Esc</kbd> Отмена</div>
+    </section>
+    <canvas id="live"></canvas>
+    <div id="timer" class="glass">
+      <i></i><b id="time">00:00</b
+      ><button
+        id="pencil"
+        title="Рисовать во время записи"
+        data-icon="pen"
+      ></button>
+      <input
+        type="color"
+        id="liveColor"
+        value="#ff535b"
+        title="Цвет карандаша"
+      />
+      <button id="eraseLive" title="Очистить рисунок" data-icon="del"></button>
+      <button data-act="stop" data-icon="stop">Стоп</button>
+    </div>
+    <section id="editor" class="glass">
+      <header>
+        <span data-icon="logo"></span><b id="dims"></b
+        ><span class="grow"></span>
+        <div class="seg">
+          <button id="src" data-act="src">Исходник</button
+          ><button id="out" data-act="out">Результат</button>
+        </div>
+        <span class="grow"></span
+        ><button
+          class="bare"
+          data-act="hide"
+          data-icon="close"
+          title="Закрыть без сохранения"
+        ></button>
+      </header>
+      <div id="stage"><canvas id="movie"></canvas></div>
+      <div id="transport">
+        <button class="bare" id="play" data-act="play" title="Пробел"></button
+        ><span id="duration"></span>
+        <div id="track">
+          <div id="fill"></div>
+          <div id="cursor"></div>
+          <div class="grip" id="left"></div>
+          <div class="grip" id="right"></div>
+        </div>
+      </div>
+      <div id="exports">
+        <span class="grow"></span><b id="weight">Считаю вес…</b>
+        <button
+          id="simplify"
+          data-f="small"
+          title="Упростить палитру GIF до 64 цветов"
+        ></button>
+        <select
+          id="fps"
+          aria-label="Частота кадров"
+          title="Частота кадров"
+        ></select>
+        <div class="seg" id="formats" role="group" aria-label="Формат записи">
+          <button data-f="gif" title="Зацикленный GIF">GIF</button>
+          <button data-f="webm" title="Видео WebM">WebM</button>
+        </div>
+        <button data-act="save" data-icon="save">Сохранить</button
+        ><button data-act="copy" class="primary" data-icon="copy">
+          Копировать
+        </button>
+      </div>
+    </section>
+    <div id="box">
+      <canvas id="ink"></canvas>
+      <div id="badge" class="glass"></div>
+    </div>
+    <canvas id="guide"></canvas>
+    <aside class="glass" id="tools"></aside>
+    <div id="bar" class="glass">
+      <button data-act="copy" data-icon="copy">Копировать</button
+      ><button data-act="save" data-icon="save">Сохранить</button
+      ><button data-act="record" class="primary" data-icon="rec">
+        Записать GIF</button
+      ><button
+        class="bare"
+        data-act="hide"
+        data-icon="close"
+        title="Отмена"
+      ></button>
+    </div>
+    <textarea
+      id="type"
+      spellcheck="false"
+      placeholder="Текст…"
+      aria-label="Введите текст, Enter для подтверждения"
+    ></textarea>
+    <div class="glass" id="toast"></div>
+    <script src="strokes.js"></script>
+    <script src="locale.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

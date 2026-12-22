@@ -1,0 +1,5 @@
+/target/
+/app.o
+/FrameLoop.smoke
+/dist/
+*.log
