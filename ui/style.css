@@ -25,6 +25,7 @@ section,
 #box,
 #guide,
 #tools,
+#palette,
 #bar,
 #type,
 #toast {
@@ -284,20 +285,33 @@ body[data-mode="shot"] #box {
 #bar,
 #timer {
   align-items: center;
-  padding: 5px;
-  gap: 3px;
-  border-radius: 12px;
+  padding: 4px;
+  gap: 2px;
+  border-radius: 8px;
 }
 #tools {
   flex-direction: column;
 }
 #tools button,
-#bar .bare {
-  width: 34px;
-  height: 33px;
+#bar button,
+#timer button {
+  width: 26px;
+  min-width: 26px;
+  height: 24px;
   padding: 0;
-  border: none;
+  border-radius: 5px;
+  flex-shrink: 0;
+}
+#tools button,
+#bar .bare {
+  border-color: transparent;
   background: transparent;
+}
+#tools button svg,
+#bar button svg,
+#timer button svg {
+  width: 14px;
+  height: 14px;
 }
 #tools button:hover,
 #bar .bare:hover {
@@ -310,24 +324,17 @@ body[data-mode="shot"] #box {
   border: none;
   border-top: 1px solid var(--edge);
   width: 75%;
-  margin: 2px;
-}
-#tools select {
-  font-size: 12px;
-  width: 37px;
-  height: 27px;
-  padding: 0 2px;
-  border: none;
+  margin: 1px;
 }
 #color {
   padding: 0;
-  border: none;
+  border: 1px dashed #ffffffaa;
   border-radius: 50%;
-  width: 23px;
-  height: 23px;
+  width: 20px;
+  height: 20px;
   overflow: hidden;
   cursor: pointer;
-  margin: 3px;
+  background: transparent;
 }
 #color::-webkit-color-swatch-wrapper {
   padding: 0;
@@ -335,12 +342,8 @@ body[data-mode="shot"] #box {
 #color::-webkit-color-swatch {
   border: none;
 }
-#bar button {
-  font-size: 13px;
-  padding: 0 11px;
-}
 #bar {
-  gap: 5px;
+  gap: 4px;
 }
 #type {
   padding: 0;
@@ -355,19 +358,15 @@ body[data-mode="shot"] #box {
 }
 [data-mode="rec"] #timer {
   display: flex;
-  inset: 5px;
+  inset: 3px;
   justify-content: space-around;
   font-variant-numeric: tabular-nums;
 }
 #timer i {
-  width: 9px;
-  height: 9px;
+  width: 6px;
+  height: 6px;
   background: #ff7069;
   border-radius: 50%;
-  margin-left: 6px;
-}
-#timer button {
-  margin-left: 8px;
 }
 #editor header {
   height: 57px;
@@ -378,7 +377,7 @@ body[data-mode="shot"] #box {
 }
 #stage {
   flex: 1;
-  margin: 0 78px 0 17px;
+  margin: 0 61px 0 17px;
   background: #12121488;
   position: relative;
   border-radius: 9px;
@@ -480,14 +479,6 @@ body[data-mode="edit"] #badge {
 body[data-mode="edit"] #box {
   outline: none;
 }
-@media (max-height: 635px) {
-  #tools button {
-    height: 24px;
-  }
-  #tools {
-    gap: 1px;
-  }
-}
 @media (max-width: 980px) {
   #exports {
     gap: 4px;
@@ -505,7 +496,6 @@ body[data-mode="edit"] #box {
 button,
 .bottom button,
 #exports button,
-#bar button,
 .seg button {
   width: 38px;
   min-width: 38px;
@@ -541,9 +531,6 @@ footer {
   color: #b4b4b9;
   font-size: 12px;
 }
-#bar button {
-  height: 35px;
-}
 #bar [data-act="record"] svg {
   color: #bf3538;
 }
@@ -557,9 +544,6 @@ footer {
 }
 #weight {
   padding-right: 8px;
-}
-#tools button {
-  min-width: 32px;
 }
 #timer button {
   background: #f5f5f5;
@@ -607,10 +591,6 @@ body {
   width: 34px;
   min-width: 34px;
 }
-#timer {
-  padding: 5px 10px;
-}
-
 #tools button.on,
 #tools button.on:hover {
   background: #f4f4f4;
@@ -622,40 +602,52 @@ body {
 #bar button:hover {
   filter: brightness(1.2);
 }
+#palette:not([hidden]),
 #swatches {
-  position: relative;
-  display: grid;
-  justify-content: center;
-  gap: 6px;
-  padding: 4px 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
-#swatches button[data-ink] {
+#palette {
+  z-index: 13;
+  padding: 4px;
+  border-radius: 8px;
+  background: #333336;
+}
+.palette-toggle::before,
+#swatches button {
   border-radius: 50%;
-  width: 19px;
-  height: 19px;
-  min-width: 0;
-  border: 1px solid #ffffff36;
-  outline-offset: 2px;
+  width: 15px;
+  height: 15px;
+  background: var(--swatch);
+  border: 1px solid #ffffff50;
+}
+.palette-toggle::before {
+  content: "";
+}
+#swatches button {
+  padding: 0;
+  min-width: 15px;
 }
 #swatches button[aria-pressed="true"] {
-  outline: 1.5px solid white;
+  outline: 1px solid #fff;
+  outline-offset: 1px;
 }
-#swatches [data-ink="white"] {
-  background: #fff;
+#palette select {
+  height: 23px;
+  font-size: 11px;
+  padding: 0 2px;
 }
-#swatches [data-ink="black"] {
-  background: #000;
+#closePalette {
+  width: 21px;
+  min-width: 21px;
+  height: 23px;
+  border: 0;
+  background: transparent;
 }
-#swatches [data-ink="accent"] {
-  background: var(--accent);
-}
-#swatches #color {
-  position: absolute;
-  bottom: 0;
-  pointer-events: none;
-  opacity: 0;
-  width: 1px;
-  height: 1px;
+#closePalette svg {
+  width: 13px;
+  height: 13px;
 }
 #type {
   z-index: 12;
@@ -714,19 +706,6 @@ body:not([data-tool="select"], [data-tool="text"]) #stage {
 body[data-mode="edit"] #tools {
   max-height: calc(100vh - 202px);
 }
-@media (max-height: 720px) {
-  body[data-mode="edit"] #tools button[data-tool],
-  body[data-mode="edit"] #tools button[data-act] {
-    height: clamp(21px, calc(10vh - 40px), 33px);
-    flex-shrink: 0;
-  }
-  #tools {
-    gap: 1px;
-  }
-  #swatches {
-    gap: 5px;
-  }
-}
 @media (max-width: 580px) {
   #exports {
     flex-wrap: wrap;
@@ -762,14 +741,6 @@ body[data-mode="edit"] #tools {
 }
 #timer {
   z-index: 5;
-}
-#liveColor {
-  width: 29px;
-  height: 29px;
-  padding: 1px;
-  border: 0;
-  background: none;
-  cursor: pointer;
 }
 #timer #pencil svg path {
   fill: none;

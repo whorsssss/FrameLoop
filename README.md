@@ -25,15 +25,15 @@ Left-click the tray icon or press the capture shortcut. All monitors dim. Drag a
 
 ![Region selection with a raw mouse path and a smoothed freehand arrow](docs/images/capture.png)
 
-- Use the pen, highlighter, line, rectangle, freehand arrow or curved arrow. Drag the control points on a curved arrow to change its shape.
+- Use the pen, highlighter, line, rectangle or freehand arrow.
 - Choose **T**, click and type. **Shift + Enter** inserts a line. **Enter** selects the finished text. Move it by dragging, resize it at the corners and rotate it with the upper handle. These transforms apply only to text. Double-click to edit.
-- Choose white, black or the custom color. Click the active color swatch again to open the color picker.
+- Click the color swatch to open the palette. Choose a preset or a custom color and set the brush size in the same panel.
 - **Ctrl + Z** undoes an edit. **Delete** removes the selected annotation. **Ctrl + C** copies the image and closes the capture window. **Ctrl + S** saves a PNG. **Esc** cancels.
 
 ## Record and export
 
 1. Click the red record button. The red border marks the recording area. The cursor is captured. Audio is not recorded.
-2. Click the pen next to the timer to draw live. The color swatch sets the pen color. Clear removes ink from subsequent frames. Turn off the pen to clear the current layer and interact with the underlying app again. Earlier frames keep their strokes.
+2. Click the pen next to the timer to draw live. Open the palette from the color swatch to choose the pen color and size. Clear removes ink from subsequent frames. Turn off the pen to clear the current layer and interact with the underlying app again. Earlier frames keep their strokes.
 3. Click Stop or press the capture shortcut again. Drag the timeline handles to trim. Press Space or click an empty part of the preview with Select to pause or resume. Use the arrow keys to step through frames. Annotations added in the editor appear throughout the trimmed clip.
 4. Choose GIF or WebM and the frame rate. The initial rate is 12 FPS. The chosen rate also applies to the next recording. Raising it after capture repeats frames. Compare the source and encoded output with the two buttons at the top.
 5. For a smaller GIF, try the palette button. It uses 64 colors without dithering. Gradients may show bands. Above 30 MB the size turns red. Copy and Save still work when encoding finishes. With lots of motion, try WebM.

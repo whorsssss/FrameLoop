@@ -73,7 +73,7 @@
         </div>
       </main>
       <footer>
-        <span class="version">FrameLoop 2.4</span>
+        <span class="version">FrameLoop 2.4.2</span>
         <button class="link" data-act="bug">Сообщить об ошибке</button>
         <button class="link" data-act="idea">Предложить улучшение</button
         ><span class="grow"></span
@@ -95,12 +95,7 @@
         title="Рисовать во время записи"
         data-icon="pen"
       ></button>
-      <input
-        type="color"
-        id="liveColor"
-        value="#ff535b"
-        title="Цвет карандаша"
-      />
+      <button class="palette-toggle" aria-controls="palette"></button>
       <button id="eraseLive" title="Очистить рисунок" data-icon="del"></button>
       <button data-act="stop" data-icon="stop">Стоп</button>
     </div>
@@ -159,6 +154,12 @@
     </div>
     <canvas id="guide"></canvas>
     <aside class="glass" id="tools"></aside>
+    <aside class="glass" id="palette" aria-label="Цвет и размер кисти" hidden>
+      <div id="swatches"></div>
+      <input id="color" type="color" value="#ff535b" title="Свой цвет" aria-label="Свой цвет" />
+      <select id="width" aria-label="Размер кисти" title="Размер кисти"></select>
+      <button id="closePalette" data-icon="close" title="Закрыть палитру"></button>
+    </aside>
     <div id="bar" class="glass">
       <button data-act="copy" data-icon="copy">Копировать</button
       ><button data-act="save" data-icon="save">Сохранить</button

@@ -542,7 +542,7 @@ fn record_area(window: WebviewWindow, region: [i32; 4], fps: usize) -> Res<()> {
     }
     window.hide().map_err(err)?;
     let z = window.scale_factor().unwrap_or(1.);
-    let (a, b) = ((376. * z) as i32, (66. * z) as i32);
+    let (a, b) = ((264. * z) as i32, (46. * z) as i32);
     let R(mx, my, mw, mh) = monitor((r.0 + w / 2, r.1 + h / 2), false);
     let py = if r.1 + h + b + 6 <= my + mh {
         y + h + 6

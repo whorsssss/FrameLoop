@@ -123,8 +123,7 @@ function brushGeometry(m) {
     cubic(ctrl(0.34), ctrl(0.71), end);
   }
   const p = m.p;
-  if (m.k === "curve") cubic(p[1], p[2], p[3]);
-  else if (m.k === "line") line(p[3], 0.68);
+  if (m.k === "line") line(p[3], 0.68);
   else if (m.k === "rect") {
     const [x, y] = p[0],
       [u, v] = p[3],
@@ -167,7 +166,7 @@ function brushGeometry(m) {
     }
   }
   const L = arc.at(-1),
-    arrow = m.k === "arrow" || m.k === "curve";
+    arrow = m.k === "arrow";
   const radius = (f) => {
     const wave = Math.sin(Math.PI * f);
     if (m.k === "marker") return 2 * t * (0.85 + 0.15 * wave);

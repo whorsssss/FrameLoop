@@ -32,7 +32,6 @@ const paths = {
   marker: "M7 14L16 3L21 8L11 18ZM9 16L6 20H3L7 14M12 21H21",
   line: "M4 20L20 4",
   rect: "M3 5H21V19H3Z",
-  curve: "M4 20L19 5M9 5H19V15",
   arrow: "M3 19C3 -5 20 26 20 4M13 9L20 4L22 12",
   text: "M4 8V4H20V8M12 4V20M8 20H16",
   del: "M4 6H20M9 6V3H15V6M6 6L7 21H17L18 6M10 10V17M14 10V17",
@@ -61,7 +60,6 @@ const tools = {
   line: "Линия",
   rect: "Прямоугольник",
   arrow: "Стрелка от руки",
-  curve: "Стрелка-сплайн · изгиб меняется за ручки",
   text: "Текст · кликните по кадру или начните печатать",
 };
 $("tools").innerHTML =
@@ -77,34 +75,89 @@ $("tools").innerHTML =
         "</button>",
     )
     .join("") +
-  '<hr><div id="swatches"><button data-ink="white" title="Белый"></button><button data-ink="black" title="Чёрный"></button><button data-ink="accent" title="Цвет · повторный клик для выбора"></button><input id="color" type="color" value="#ff535b" tabindex="-1"></div><select id="width" aria-label="Размер кисти" title="Общий размер кисти">' +
-  [2, 4, 7, 11, 16].map((n) => "<option>" + n + "</option>").join("") +
-  '</select><hr><button data-act="undo" title="Отменить Ctrl+Z">' +
+  '<hr><button class="palette-toggle" aria-controls="palette"></button>' +
+  '<hr><button data-act="undo" title="Отменить Ctrl+Z">' +
   icon("undo") +
   '</button><button data-act="del" title="Удалить">' +
   icon("del") +
   "</button>";
-$("width").value = 4;
-let inkChoice = "accent";
-function colorValue() {
-  return inkChoice === "white"
-    ? "#ffffff"
-    : inkChoice === "black"
-      ? "#000000"
-      : $("color").value;
+const palette = $("palette"),
+  paletteToggles = all(".palette-toggle"),
+  colors = [
+    ["#ffffff", "Белый"],
+    ["#000000", "Чёрный"],
+    ["#ff535b", "Красный"],
+    ["#ffd45b", "Жёлтый"],
+    ["#51d988", "Зелёный"],
+    ["#56a6ff", "Синий"],
+  ];
+for (const [color, label] of colors) {
+  const swatch = document.createElement("button");
+  swatch.dataset.ink = color;
+  swatch.style.setProperty("--swatch", color);
+  swatch.title = label;
+  $("swatches").append(swatch);
 }
+for (const size of [2, 4, 7, 11, 16])
+  $("width").add(new Option(size + " px", size));
+$("width").value = "4";
+for (const button of paletteToggles) {
+  button.title = "Цвет и размер кисти";
+  button.setAttribute("aria-expanded", "false");
+}
+let paletteAnchor = null,
+  paletteScreen = [0, 0, 0, 0],
+  inkColor = $("color").value;
 function updatePalette() {
   all("[data-ink]").forEach((b) =>
-    b.setAttribute("aria-pressed", String(b.dataset.ink === inkChoice)),
+    b.setAttribute("aria-pressed", String(b.dataset.ink === inkColor)),
   );
-  $("swatches").style.setProperty("--accent", $("color").value);
+  for (const button of paletteToggles)
+    button.style.setProperty("--swatch", inkColor);
 }
 updatePalette();
+function placePalette() {
+  if (!paletteAnchor) return;
+  if (mode === "rec") {
+    const r = $("timer").getBoundingClientRect();
+    palette.style.left = px(r.left + (r.width - palette.offsetWidth) / 2);
+    palette.style.top = px(r.top + (r.height - palette.offsetHeight) / 2);
+    return;
+  }
+  const [left, top, right, bottom] = paletteScreen,
+    r = $("tools").getBoundingClientRect(),
+    anchor = paletteAnchor.getBoundingClientRect(),
+    w = palette.offsetWidth,
+    h = palette.offsetHeight,
+    x = r.right + 6 + w <= right ? r.right + 6 : r.left - w - 6;
+  palette.style.left = px(clamp(x, left + 4, right - w - 4));
+  palette.style.top = px(clamp(anchor.top, top + 4, bottom - h - 4));
+}
+function closePalette(restoreFocus = false) {
+  if (!paletteAnchor) return;
+  palette.hidden = true;
+  paletteAnchor.setAttribute("aria-expanded", "false");
+  if (restoreFocus) paletteAnchor.focus();
+  paletteAnchor = null;
+}
+for (const button of paletteToggles) {
+  button.onclick = () => {
+    const open = paletteAnchor !== button;
+    closePalette();
+    if (!open) return;
+    paletteAnchor = button;
+    palette.hidden = false;
+    button.setAttribute("aria-expanded", "true");
+    placePalette();
+    (palette.querySelector('[aria-pressed="true"]') || $("color")).focus();
+  };
+}
+$("closePalette").onclick = () => closePalette(true);
 function applyStyle(color) {
   const m = marks[sel];
-  if (tool !== "select" || !m) return;
+  if (mode === "rec" || tool !== "select" || !m) return;
   snapshot();
-  if (color) m.c = colorValue();
+  if (color) m.c = inkColor;
   else m.t = brushSize(m.k);
   changed();
 }
@@ -112,12 +165,9 @@ function brushSize(k) {
   const size = +$("width").value;
   return k === "text" ? Math.min(box[3] / 1.3, Math.max(22, size * 9.5)) : size;
 }
-function chooseInk(k) {
-  if (k === "accent" && inkChoice === k) {
-    $("color").click();
-    return;
-  }
-  inkChoice = k;
+function chooseInk(color) {
+  if (color === inkColor) return;
+  inkColor = color;
   updatePalette();
   applyStyle(true);
 }
@@ -171,6 +221,7 @@ function toast(t) {
 }
 window.onunhandledrejection = (e) => toast(e.reason);
 function switchMode(m) {
+  closePalette();
   mode = document.body.dataset.mode = m;
   copyAfterEncode = false;
   playing = false;
@@ -303,6 +354,7 @@ function layout() {
     show($(id), visible, id === "tools" ? "flex" : "block");
   show($("bar"), !edit && visible, "flex");
   if (!visible) {
+    closePalette();
     $("shade").style.clipPath = "none";
     return;
   }
@@ -350,23 +402,30 @@ function layout() {
   }
   const tw = t.offsetWidth,
     th = t.offsetHeight,
-    tx = edit ? W - 65 : clamp(x + a + 8, sx + 5, W - tw - 5),
+    tx = edit ? W - tw - 19 : clamp(x + a + 6, sx + 4, W - tw - 4),
     bottom = edit ? $("stage").getBoundingClientRect().bottom : H - 5,
     ty = clamp(y + b - th, edit ? 62 : sy + 5, bottom - th);
   Object.assign(t.style, { left: px(tx), top: px(ty) });
+  paletteScreen = [sx, sy, W, H];
+  placePalette();
   if (!edit) {
-    let by = y + b + 60 < H ? y + b + 8 : y > sy + 61 ? y - 58 : H - 55,
-      bx = clamp(x + a - bar.offsetWidth, sx + 5, W - bar.offsetWidth - 5);
+    const bw = bar.offsetWidth,
+      bh = bar.offsetHeight,
+      gap = 6;
+    let by = y + b + bh + gap + 4 <= H
+      ? y + b + gap
+      : Math.max(sy + 4, y > sy + bh + gap + 4 ? y - bh - gap : H - bh - 4);
+    let bx = clamp(x + a - bw, sx + 4, W - bw - 4);
     if (
       by < ty + t.offsetHeight &&
-      by + bar.offsetHeight > ty &&
-      bx + bar.offsetWidth > tx &&
+      by + bh > ty &&
+      bx + bw > tx &&
       bx < tx + tw
     )
       bx = clamp(
-        tx > sx + mw / 2 ? tx - 8 - bar.offsetWidth : tx + tw + 8,
-        sx + 5,
-        W - bar.offsetWidth - 5,
+        tx > sx + mw / 2 ? tx - gap - bw : tx + tw + gap,
+        sx + 4,
+        W - bw - 4,
       );
     bar.style.top = px(by);
     bar.style.left = px(bx);
@@ -484,26 +543,11 @@ function draw() {
   guide.clearRect(0, 0, innerWidth, innerHeight);
   if (mode === "shot") handles().forEach(dot);
   let m = marks[sel];
-  if (
-    !m ||
-    typing ||
-    drag?.k === "draw" ||
-    (tool !== "select" && m.k !== "curve")
-  )
-    return;
+  if (!m || typing || drag?.k === "draw" || tool !== "select") return;
   guide.strokeStyle = "#fff";
   guide.shadowColor = "#111";
   guide.shadowBlur = 2;
-  if (m.k === "curve") {
-    let p = m.p.map(project);
-    for (let i of [0, 2]) {
-      guide.beginPath();
-      guide.moveTo(...p[i]);
-      guide.lineTo(...p[i + 1]);
-      guide.stroke();
-    }
-    p.forEach(dot);
-  } else if (m.k === "text") {
+  if (m.k === "text") {
     let pts = textFrame(m).pts.map(project);
     guide.beginPath();
     guide.moveTo(...pts[0]);
@@ -550,7 +594,7 @@ function openText(q, initial = "") {
   const size = brushSize("text");
   const x = clamp(q[0], 0, box[2] - Math.min(110, size * 2.6)),
     y = clamp(q[1], 0, box[3] - size * 1.28);
-  marks.push({ k: "text", p: [[x, y]], s: initial, t: size, c: colorValue() });
+  marks.push({ k: "text", p: [[x, y]], s: initial, t: size, c: inkColor });
   editText(marks.length - 1, true);
 }
 function editText(i, fresh = false) {
@@ -662,19 +706,12 @@ function begin(e) {
       return;
     }
   }
-  let i = m?.k === "curve" ? m.p.findIndex((a) => len(p, project(a)) < 10) : -1;
-  if (i >= 0) {
-    snapshot();
-    drag = { ...start, k: "point", i };
-    return;
-  }
-  if (
-    mode === "shot" &&
-    box[2] &&
-    (i = handles().findIndex((a) => len(p, a) < 9)) >= 0
-  ) {
-    drag = { ...start, k: "size", i };
-    return;
+  if (mode === "shot" && box[2]) {
+    const i = handles().findIndex((a) => len(p, a) < 9);
+    if (i >= 0) {
+      drag = { ...start, k: "size", i };
+      return;
+    }
   }
   let inside =
     box[2] && q[0] >= 0 && q[1] >= 0 && q[0] <= box[2] && q[1] <= box[3];
@@ -706,7 +743,7 @@ function begin(e) {
   marks.push({
     k: tool,
     p: [q, q, q, q],
-    c: colorValue(),
+    c: inkColor,
     t: brushSize(tool),
     s: "",
   });
@@ -716,6 +753,8 @@ function begin(e) {
   draw();
 }
 document.onpointerdown = (e) => {
+  if (paletteAnchor && !e.target.closest("#palette,.palette-toggle"))
+    closePalette();
   if (e.target.closest("header") && !e.target.closest("button")) {
     ctl("drag");
     return;
@@ -797,10 +836,6 @@ document.onpointermove = (e) => {
       m.p[0] = [a - (u - x) / 2, b - (v - y) / 2];
     }
   }
-  if (d.k === "point") {
-    m.p[d.i] = q;
-    brushCache.delete(m);
-  }
   if (d.k === "draw") {
     if (["pen", "marker", "arrow"].includes(m.k)) {
       for (let ev of [...(e.getCoalescedEvents?.() || []), e]) {
@@ -828,24 +863,20 @@ document.onpointerup = (e) => {
   }
   drag = null;
   stamp = now();
-  if (k === "draw" && marks[sel]?.k !== "curve") sel = -1;
+  if (k === "draw") sel = -1;
   if (k === "track" && !["left", "right"].includes(lastSide)) {
     refresh();
     return;
   }
   if (
     k === "track" ||
-    ["point", "draw", "rotate", "scale", "moveText"].includes(k)
+    ["draw", "rotate", "scale", "moveText"].includes(k)
   )
     changed();
   else layout();
 };
 document.onpointercancel = document.onpointerup;
-$("color").onchange = () => {
-  inkChoice = "accent";
-  updatePalette();
-  applyStyle(true);
-};
+$("color").onchange = () => chooseInk($("color").value);
 $("width").onchange = () => applyStyle(false);
 async function layer() {
   let data = marks.length
@@ -999,6 +1030,7 @@ async function pushInk() {
   }
 }
 function resetLive() {
+  closePalette();
   drawing = false;
   stroke = null;
   show(live, false);
@@ -1021,12 +1053,14 @@ let liveGeometry;
 window.onresize = () => {
   layout();
   if (drawing) placeLive();
+  else if (mode === "rec") placePalette();
 };
 function placeLive() {
   const [width, x, y, a, b, w, h] = liveGeometry,
     r = innerWidth / width;
   position(live, x * r, y * r, live.width * r, live.height * r);
-  position($("timer"), a * r + 5, b * r + 5, w * r - 10, h * r - 10);
+  position($("timer"), a * r + 3, b * r + 3, w * r - 6, h * r - 6);
+  placePalette();
   show(live, true);
   drawing = true;
   $("pencil").classList.add("on");
@@ -1046,7 +1080,7 @@ live.onpointerdown = (e) => {
   if (e.button) return;
   live.setPointerCapture(e.pointerId);
   stroke = livePoint(e);
-  lctx.strokeStyle = $("liveColor").value;
+  lctx.strokeStyle = inkColor;
   lctx.lineWidth = +$("width").value;
   lctx.lineCap = "round";
   live.onpointermove(e);
@@ -1073,7 +1107,6 @@ async function record() {
   resetLive();
   live.width = box[2];
   live.height = box[3];
-  $("liveColor").value = colorValue();
   switchMode("rec");
   $("time").textContent = "00:00";
   try {
@@ -1260,6 +1293,14 @@ document.onkeydown = (e) => {
     }
     return;
   }
+  if (paletteAnchor) {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      closePalette(true);
+    }
+    return;
+  }
+  if (e.key === " " && e.target.closest(".palette-toggle")) return;
   if (
     tool === "text" &&
     rect &&
@@ -1357,6 +1398,16 @@ async function verifyBridge(o) {
   pos = start = 0;
   fps = rate = 12;
   layout();
+  const paletteToggle = $("tools").querySelector(".palette-toggle");
+  paletteToggle.click();
+  if (palette.hidden || paletteToggle.getAttribute("aria-expanded") !== "true")
+    throw Error("Brush palette did not open");
+  palette.querySelector('[data-ink="#56a6ff"]').click();
+  $("width").value = "7";
+  if (inkColor !== "#56a6ff" || brushSize("pen") !== 7)
+    throw Error("Brush palette did not update the brush");
+  $("closePalette").click();
+  if (!palette.hidden) throw Error("Brush palette did not close");
   $("play").click();
   if (!playing) throw Error("Play");
   begin({
