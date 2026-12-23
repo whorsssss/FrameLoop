@@ -480,10 +480,6 @@ body[data-mode="edit"] #badge {
 body[data-mode="edit"] #box {
   outline: none;
 }
-body[data-mode="edit"] #tools {
-  top: 58px;
-  right: 19px;
-}
 @media (max-height: 635px) {
   #tools button {
     height: 24px;

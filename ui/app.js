@@ -140,6 +140,7 @@ let mode = "idle",
   gen = 0,
   delay,
   ready = false,
+  copyAfterEncode = false,
   format = "gif",
   fps = 12,
   rate = 12,
@@ -171,6 +172,7 @@ function toast(t) {
 window.onunhandledrejection = (e) => toast(e.reason);
 function switchMode(m) {
   mode = document.body.dataset.mode = m;
+  copyAfterEncode = false;
   playing = false;
   drag = null;
   seq++;
@@ -336,35 +338,36 @@ function layout() {
     screens
       .find(
         ([l, t, w, h]) =>
-          x + a / 2 >= l * ratio &&
-          x + a / 2 < (l + w) * ratio &&
-          y + b / 2 >= t * ratio &&
-          y + b / 2 < (t + h) * ratio,
+          x + a > l * ratio &&
+          x + a <= (l + w) * ratio &&
+          y + b > t * ratio &&
+          y + b <= (t + h) * ratio,
       )
       ?.map((n) => n * ratio)) || [0, 0, W, H];
   if (!edit) {
     W = sx + mw;
     H = sy + mh;
   }
-  let tx = edit
-    ? W - 65
-    : x + a + 56 < W
-      ? x + a + 8
-      : x > sx + 60
-        ? x - 56
-        : W - 55;
-  let ty = clamp(edit ? 62 : y, sy + 4, H - t.offsetHeight - 5);
+  const tw = t.offsetWidth,
+    th = t.offsetHeight,
+    tx = edit ? W - 65 : clamp(x + a + 8, sx + 5, W - tw - 5),
+    bottom = edit ? $("stage").getBoundingClientRect().bottom : H - 5,
+    ty = clamp(y + b - th, edit ? 62 : sy + 5, bottom - th);
   Object.assign(t.style, { left: px(tx), top: px(ty) });
   if (!edit) {
     let by = y + b + 60 < H ? y + b + 8 : y > sy + 61 ? y - 58 : H - 55,
       bx = clamp(x + a - bar.offsetWidth, sx + 5, W - bar.offsetWidth - 5);
     if (
       by < ty + t.offsetHeight &&
-      by + 52 > ty &&
+      by + bar.offsetHeight > ty &&
       bx + bar.offsetWidth > tx &&
-      bx < tx + 48
+      bx < tx + tw
     )
-      bx = tx > sx + mw / 2 ? tx - 8 - bar.offsetWidth : tx + 54;
+      bx = clamp(
+        tx > sx + mw / 2 ? tx - 8 - bar.offsetWidth : tx + tw + 8,
+        sx + 5,
+        W - bar.offsetWidth - 5,
+      );
     bar.style.top = px(by);
     bar.style.left = px(bx);
   }
@@ -881,6 +884,7 @@ function job() {
   return { start, end, fps, format, generation: gen };
 }
 function invalidate() {
+  copyAfterEncode = false;
   ready = false;
   gen++;
   buttons();
@@ -1171,16 +1175,19 @@ async function action(a) {
       return;
     }
     if (!["edit", "shot"].includes(mode) || !box[2]) return;
-    if (a === "copy" || a === "save") {
-      if (mode === "edit" && !ready) return;
+    if (a === "copy" || a === "copyAndHide" || a === "save") {
+      if (mode === "edit" && !ready) {
+        if (a === "copyAndHide") copyAfterEncode = true;
+        return;
+      }
       if (mode === "shot") await layer();
       let ok = await invoke("export", {
-        copy: a === "copy",
+        copy: a !== "save",
         region: region(),
         generation: gen,
       });
       if (ok) {
-        if (mode === "shot") await hide();
+        if (mode === "shot" || a === "copyAndHide") await hide();
         else toast(a === "copy" ? tr("Файл скопирован") : tr("Файл сохранён"));
       }
     }
@@ -1232,6 +1239,20 @@ document.onclick = (e) => {
 };
 document.oncontextmenu = (e) => e.preventDefault();
 document.onkeydown = (e) => {
+  if (
+    e.ctrlKey &&
+    !e.altKey &&
+    !e.shiftKey &&
+    !e.metaKey &&
+    e.code === "KeyC" &&
+    ["shot", "edit"].includes(mode) &&
+    box[2] &&
+    !drag
+  ) {
+    e.preventDefault();
+    if (!e.repeat) action("copyAndHide");
+    return;
+  }
   if (typing) {
     if (e.key === "Escape" || (e.key === "Enter" && !e.shiftKey)) {
       e.preventDefault();
@@ -1256,9 +1277,9 @@ document.onkeydown = (e) => {
   }
   if (e.key === "Escape") action("hide");
   if (drag) return;
-  if (e.ctrlKey && ["KeyZ", "KeyC", "KeyS"].includes(e.code)) {
+  if (e.ctrlKey && ["KeyZ", "KeyS"].includes(e.code)) {
     e.preventDefault();
-    action({ KeyZ: "undo", KeyC: "copy", KeyS: "save" }[e.code]);
+    action(e.code === "KeyZ" ? "undo" : "save");
   }
   if (e.key === "Delete") action("del");
   if (mode === "edit" && e.code === "Space") {
@@ -1296,6 +1317,8 @@ window.receive = (name, e) => {
     }
   }
   if (name === "encoded" && mode === "edit" && e.generation === gen) {
+    const copy = copyAfterEncode;
+    copyAfterEncode = false;
     if (e.error) {
       $("weight").textContent = tr("Ошибка");
       toast(e.error);
@@ -1306,6 +1329,7 @@ window.receive = (name, e) => {
     options ||= weight > 30000000;
     buttons();
     refresh();
+    if (copy) action("copyAndHide");
   }
 };
 document.addEventListener("keyup", (e) => {
