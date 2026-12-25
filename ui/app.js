@@ -54,13 +54,13 @@ for (let b of all("button")) {
   b.innerHTML = icon(k);
 }
 const tools = {
-  select: "Выбрать для правки или удаления",
-  pen: "Карандаш со сглаживанием",
-  marker: "Маркер",
-  line: "Линия",
-  rect: "Прямоугольник",
-  arrow: "Стрелка от руки",
-  text: "Текст · кликните по кадру или начните печатать",
+  select: "Select to edit or delete",
+  pen: "Smooth pen",
+  marker: "Highlighter",
+  line: "Line",
+  rect: "Rectangle",
+  arrow: "Freehand arrow",
+  text: "Text · click the frame or start typing",
 };
 $("tools").innerHTML =
   Object.entries(tools)
@@ -76,20 +76,20 @@ $("tools").innerHTML =
     )
     .join("") +
   '<hr><button class="palette-toggle" aria-controls="palette"></button>' +
-  '<hr><button data-act="undo" title="Отменить Ctrl+Z">' +
+  '<hr><button data-act="undo" title="Undo Ctrl+Z">' +
   icon("undo") +
-  '</button><button data-act="del" title="Удалить">' +
+  '</button><button data-act="del" title="Delete">' +
   icon("del") +
   "</button>";
 const palette = $("palette"),
   paletteToggles = all(".palette-toggle"),
   colors = [
-    ["#ffffff", "Белый"],
-    ["#000000", "Чёрный"],
-    ["#ff535b", "Красный"],
-    ["#ffd45b", "Жёлтый"],
-    ["#51d988", "Зелёный"],
-    ["#56a6ff", "Синий"],
+    ["#ffffff", "White"],
+    ["#000000", "Black"],
+    ["#ff535b", "Red"],
+    ["#ffd45b", "Yellow"],
+    ["#51d988", "Green"],
+    ["#56a6ff", "Blue"],
   ];
 for (const [color, label] of colors) {
   const swatch = document.createElement("button");
@@ -102,7 +102,7 @@ for (const size of [2, 4, 7, 11, 16])
   $("width").add(new Option(size + " px", size));
 $("width").value = "4";
 for (const button of paletteToggles) {
-  button.title = "Цвет и размер кисти";
+  button.title = "Color and brush size";
   button.setAttribute("aria-expanded", "false");
 }
 let paletteAnchor = null,
@@ -215,7 +215,7 @@ const ctx = $("ink").getContext("2d", { willReadFrequently: true }),
   region = () => box.map(Math.round);
 function toast(t) {
   clearTimeout(toastTimer);
-  $("toast").textContent = tr(String(t)).slice(0, 250);
+  $("toast").textContent = String(t).slice(0, 250);
   show($("toast"), true);
   toastTimer = setTimeout(() => show($("toast"), false), 3200);
 }
@@ -242,8 +242,8 @@ function status(o) {
 }
 function summary(o) {
   $("summary").textContent = o.active
-    ? tr("Назначения включены. Проверьте клавиши или измените сочетание.")
-    : tr("Нажмите клавиши для проверки или сразу включите назначения.");
+    ? "Shortcuts are active. Test them here or choose a new combination."
+    : "Press a shortcut to test it or apply your settings.";
   detail();
 }
 let screens = [],
@@ -254,8 +254,8 @@ function setOld(k, label) {
   oldKey = k;
   $("old").value = k ? label : "";
   $("ev2").textContent = k
-    ? tr("Нажмите поле и задайте клавишу")
-    : tr("Переназначение отключено");
+    ? "Click the field and press a shortcut"
+    : "Shortcut disabled";
 }
 $("clearOld").onclick = () => setOld(0, "");
 $("old").onkeydown = (e) => {
@@ -282,18 +282,19 @@ $("old").onkeydown = (e) => {
 function detail() {
   let key = +$("combo").value;
   $("detail").textContent = !opts.ready
-    ? tr("Перезапустите FrameLoop для подключения клавиатуры.")
+    ? "Restart FrameLoop to enable keyboard shortcuts."
     : key === 44 && opts.snip
-      ? tr("При включении отключим привязку Print Screen к «Ножницам».")
+      ? "Applying this shortcut will turn off Print Screen for Snipping Tool."
       : (key === 1881 && !opts.snip
-          ? tr("Также работает Print Screen. ")
-          : "") + tr("Крестик отключает вызов другой программы.");
+          ? "Print Screen is also active. "
+          : "") +
+        "Click × to disable the shortcut for your screenshot app.";
 }
 $("combo").onchange = detail;
 async function settings() {
   switchMode("settings");
   $("ev1").textContent = "FrameLoop";
-  $("ev2").textContent = tr("Цифровой блок останется включён");
+  $("ev2").textContent = "The numeric keypad will stay enabled";
   status(await panel("settings"));
 }
 async function hide() {
@@ -450,7 +451,7 @@ function pick(k) {
     e.classList.toggle("on", e.dataset.tool === k),
   );
   document.body.dataset.tool = k;
-  if (k === "text") toast(tr("Кликните по кадру или начните печатать"));
+  if (k === "text") toast("Click the frame or start typing");
   else show($("toast"), false);
   if (rect) draw();
 }
@@ -462,7 +463,7 @@ function bounds(m) {
     ys = m.p.map((p) => p[1]);
   if (m.k === "text") {
     let [x, y] = m.p[0];
-    ctx.font = m.t + "px Lapkoi,Segoe UI";
+    ctx.font = m.t + "px Lapkoi,Caveat,Segoe UI";
     let lines = m.s.split("\n");
     return [
       x,
@@ -497,7 +498,7 @@ function paint(m) {
   ctx.fillStyle = ctx.strokeStyle = m.c;
   ctx.lineWidth = m.t;
   if (m.k === "text") {
-    ctx.font = m.t + "px Lapkoi,Segoe UI";
+    ctx.font = m.t + "px Lapkoi,Caveat,Segoe UI";
     const [cx, cy] = textFrame(m).center;
     ctx.translate(cx, cy);
     ctx.rotate(m.angle || 0);
@@ -621,7 +622,7 @@ function fitText() {
   const [, , right, bottom] = bounds({
     ...m,
     p: [[0, 0]],
-    s: t.value || tr("Текст"),
+    s: t.value || "Text",
   });
   const w = Math.min(box[2], right + 8),
     h = Math.min(box[3], bottom + 5);
@@ -634,7 +635,7 @@ function fitText() {
   Object.assign(t.style, {
     left: px(x - 5),
     top: px(y - 4),
-    font: font + "px/1.24 Lapkoi, Segoe UI",
+    font: font + "px/1.24 Lapkoi, Caveat, Segoe UI",
     color: m.c,
     background:
       m.c === "#000000" ? "rgba(255,255,255,.94)" : "rgba(20,20,23,.91)",
@@ -667,7 +668,7 @@ function finishText(cancel = false) {
   if (!cancel && s.trim()) {
     pick("select");
     sel = i;
-    toast(tr("Углы меняют размер, верхняя ручка поворачивает текст"));
+    toast("Drag corners to resize or the top handle to rotate");
   }
   draft = null;
   show($("type"), false);
@@ -900,14 +901,11 @@ function buttons() {
   $("simplify").setAttribute("aria-pressed", String(format === "small"));
   $("simplify").title =
     format === "small"
-      ? tr("Вернуть полную палитру")
-      : tr("Упростить палитру GIF до 64 цветов");
+      ? "Restore full palette"
+      : "Reduce GIF palette to 64 colors";
   $("weight").textContent = ready
-    ? (weight / 1e6)
-        .toFixed(3)
-        .replace(".", document.documentElement.lang === "en" ? "." : ",") +
-      tr(" МБ")
-    : tr("Считаю вес…");
+    ? (weight / 1e6).toFixed(3) + " MB"
+    : "Calculating size…";
   $("weight").style.color = ready && weight > 30000000 ? "#ff5059" : "";
 }
 let weight = 0;
@@ -936,7 +934,7 @@ function changed() {
   draw();
 }
 function timeline() {
-  $("play").title = playing ? tr("Пауза") : tr("Воспроизвести");
+  $("play").title = playing ? "Pause" : "Play";
   let per = (n) => (100 * n) / total + "%";
   $("fill").style.left = $("left").style.left = per(start);
   $("right").style.left = per(end);
@@ -946,7 +944,7 @@ function timeline() {
     ((pos - start) / rate).toFixed(2) +
     " / " +
     ((end - start) / rate).toFixed(2) +
-    tr(" с");
+    " s";
   const b = $("play"),
     key = playing ? "pause" : "play";
   if (b.dataset.state !== key) {
@@ -1192,7 +1190,7 @@ async function action(a) {
     }
     if (a === "reset") {
       status(await ctl("reset"));
-      toast(tr("Назначения восстановлены"));
+      toast("Shortcuts restored");
       return;
     }
     if (a === "exit") {
@@ -1221,7 +1219,7 @@ async function action(a) {
       });
       if (ok) {
         if (mode === "shot" || a === "copyAndHide") await hide();
-        else toast(a === "copy" ? tr("Файл скопирован") : tr("Файл сохранён"));
+        else toast(a === "copy" ? "File copied" : "File saved");
       }
     }
     if (a === "undo" && historyList.length) {
@@ -1252,12 +1250,6 @@ async function action(a) {
 document.onclick = (e) => {
   let b = e.target.closest("button");
   if (!b) return;
-  if (b.dataset.lang) {
-    const lang = b.dataset.lang;
-    setLanguage(lang);
-    ctl("language", lang === "en" ? 1 : 0);
-    return;
-  }
   if (b.dataset.act) action(b.dataset.act);
   if (b.dataset.ink) chooseInk(b.dataset.ink);
   if (b.dataset.tool) pick(b.dataset.tool);
@@ -1350,8 +1342,8 @@ window.receive = (name, e) => {
       (e.key % 256).toString(16).toUpperCase() +
       "  ·  SC " +
       e.sc.toString(16).toUpperCase() +
-      (e.up ? tr("  ·  отпускание") : "") +
-      (e.injected ? tr("  ·  ПО") : "");
+      (e.up ? "  ·  key up" : "") +
+      (e.injected ? "  ·  software" : "");
     if (!num) {
       $("combo").value = [1881, 3155].includes(e.key) ? e.key : 44;
       detail();
@@ -1361,7 +1353,7 @@ window.receive = (name, e) => {
     const copy = copyAfterEncode;
     copyAfterEncode = false;
     if (e.error) {
-      $("weight").textContent = tr("Ошибка");
+      $("weight").textContent = "Error";
       toast(e.error);
       return;
     }
@@ -1423,7 +1415,7 @@ async function verifyBridge(o) {
   ]);
   marks = [
     { k: "arrow", p: smoothStroke(p, 5), c: "#ff0000", t: 5 },
-    { k: "text", p: [[80, 124]], s: tr("Проверка"), c: "#ffffff", t: 38 },
+    { k: "text", p: [[80, 124]], s: "Test", c: "#ffffff", t: 38 },
   ];
   draw();
   await layer();
@@ -1454,21 +1446,15 @@ async function verifyBridge(o) {
 
 async function init() {
   const o = await ctl("status");
-  setLanguage(o.english ? "en" : "ru");
   fps = o.fps;
-  await document.fonts.load("32px Lapkoi").catch(() => {});
+  // Lapkoi is optional. Caveat ships with the app, so load them independently.
+  await Promise.allSettled(
+    ["Lapkoi", "Caveat"].map((name) => document.fonts.load("32px " + name)),
+  );
   if (o.smoke) {
     await verifyBridge(o);
     return;
   }
   if (!o.startup) await settings();
-}
-function setLanguage(lang) {
-  localize(lang);
-  if (mode === "settings") {
-    summary(opts);
-    setOld(oldKey, $("old").value);
-    $("ev1").textContent = "FrameLoop";
-  }
 }
 init();

@@ -2,6 +2,11 @@
   font-family: Lapkoi;
   src: local("lapkoi Light"), local("lapkoi"), local("lapkoi-Light");
 }
+@font-face {
+  font-family: Caveat;
+  font-weight: 400 700;
+  src: url("fonts/Caveat.ttf");
+}
 * {
   box-sizing: border-box;
   user-select: none;
@@ -766,25 +771,6 @@ body[data-mode="edit"] #tools {
   pointer-events: none;
 }
 
-#languages {
-  margin-left: 12px;
-  gap: 2px;
-  padding: 3px;
-  border-radius: 8px;
-  background: #17171980;
-}
-#languages button {
-  width: 44px;
-  height: 26px;
-  border: none;
-  font: 600 12px "Segoe UI";
-  color: #c2c2c8;
-  background: transparent;
-}
-#languages button.on {
-  color: #242428;
-  background: #fafafa;
-}
 #settings footer button[data-act="bug"],
 #settings footer button[data-act="idea"] {
   font-size: 13px;

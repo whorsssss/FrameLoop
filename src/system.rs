@@ -66,7 +66,7 @@ pub fn keys(m: u32, k: u32) -> String {
         32 => "Space".into(),
         13 => "Enter".into(),
         48..=90 => char::from_u32(k).unwrap().to_string(),
-        0 => "отключено".into(),
+        0 => "disabled".into(),
         _ => format!("VK {k}"),
     }
 }

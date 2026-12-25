@@ -8,12 +8,11 @@ Capture a region on any monitor, draw while recording, then trim and share the r
 
 ## Install
 
-1. Extract the Windows ZIP into a permanent folder. Keep **FrameLoop.exe** and **WebView2Loader.dll** together. The computer needs the Microsoft Edge WebView2 Runtime.
-2. For GIF and WebM recording, install [FFmpeg](https://ffmpeg.org/download.html) with GIF and libvpx-vp9 support. Put **ffmpeg.exe** beside the app or on PATH. Restart FrameLoop after changing PATH. Still captures work without FFmpeg.
-3. Run **FrameLoop.exe**. The first launch uses Russian. Select **ENG** in the title bar to switch immediately. FrameLoop remembers your choice.
-4. Choose a capture shortcut and click the check mark to apply it and launch at sign-in. To try a capture first, click the selection icon at the lower left.
+1. Extract the Windows ZIP into a permanent folder. Keep all the files together. FFmpeg is included, so GIF and WebM recording work right away. Windows 11 and most Windows 10 computers already have the required [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/).
+2. Run **FrameLoop.exe**. The app is not code-signed, so Windows SmartScreen may show a warning. Click **More info**, then **Run anyway**.
+3. Choose a capture shortcut and click the check mark to apply it and launch at sign-in. To try a capture first, click the selection icon at the lower left.
 
-![Keyboard shortcuts in English with the RU and ENG switch](docs/images/settings.png)
+<img src="docs/images/settings.png" width="664" alt="Keyboard shortcut settings">
 
 Choosing **Print Screen** can turn off the Windows Snipping Tool binding for that key. Use **Restore shortcuts** in the footer to remove FrameLoop from startup and restore the saved Windows binding. The other capture choices are **Win + Shift + S** and **Ctrl + Alt + Shift + Y**. With the latter, Print Screen also works when the Windows binding is off.
 
@@ -23,10 +22,10 @@ Choosing **Print Screen** can turn off the Windows Snipping Tool binding for tha
 
 Left-click the tray icon or press the capture shortcut. All monitors dim. Drag a rectangle on any screen. The annotation toolbar follows the lower-right corner of the selection. Drag the handles to resize it or drag empty space inside it with Select to move it.
 
-![Region selection with a raw mouse path and a smoothed freehand arrow](docs/images/capture.png)
+![Region selection with a raw mouse path, a smoothed freehand arrow and the open brush palette](docs/images/capture.png)
 
 - Use the pen, highlighter, line, rectangle or freehand arrow.
-- Choose **T**, click and type. **Shift + Enter** inserts a line. **Enter** selects the finished text. Move it by dragging, resize it at the corners and rotate it with the upper handle. These transforms apply only to text. Double-click to edit.
+- Choose **T**, click and type. **Shift + Enter** inserts a line. **Enter** selects the finished text. Move it by dragging, resize it at the corners and rotate it with the upper handle. These transforms apply only to text. Double-click to edit. Text uses the bundled Caveat handwriting font, so there is nothing to install. If Lapkoi is installed in Windows, FrameLoop uses it instead.
 - Click the color swatch to open the palette. Choose a preset or a custom color and set the brush size in the same panel.
 - **Ctrl + Z** undoes an edit. **Delete** removes the selected annotation. **Ctrl + C** copies the image and closes the capture window. **Ctrl + S** saves a PNG. **Esc** cancels.
 
@@ -57,5 +56,7 @@ The tested toolchain is Rust 1.88 for `x86_64-pc-windows-gnu` with MinGW tools *
 cargo test --release --locked
 cargo build --release --locked
 ```
+
+The [Caveat](https://github.com/googlefonts/caveat) font in **ui/fonts** is embedded in the executable. It is licensed under the [SIL Open Font License 1.1](ui/fonts/OFL.txt).
 
 Copy the x64 **WebView2Loader.dll** from webview2-com-sys 0.38.2 beside **target\release\FrameLoop.exe**. With FFmpeg installed, run `./target/release/FrameLoop.exe --smoke` in a writable directory. A successful run writes **FrameLoop.smoke** after checking a synthetic recording, live ink, playback controls and GIF decoding. The example screenshots above use synthetic input in the app interface.
