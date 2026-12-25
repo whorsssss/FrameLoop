@@ -13,7 +13,7 @@ Capture a region on any monitor, draw while recording, then trim and share the r
 3. Run **FrameLoop.exe**. The first launch uses Russian. Select **ENG** in the title bar to switch immediately. FrameLoop remembers your choice.
 4. Choose a capture shortcut and click the check mark to apply it and launch at sign-in. To try a capture first, click the selection icon at the lower left.
 
-![Keyboard shortcuts in English with the RU and ENG switch](docs/images/settings.png)
+<img src="docs/images/settings.png" width="664" alt="Keyboard shortcuts in English with the RU and ENG switch">
 
 Choosing **Print Screen** can turn off the Windows Snipping Tool binding for that key. Use **Restore shortcuts** in the footer to remove FrameLoop from startup and restore the saved Windows binding. The other capture choices are **Win + Shift + S** and **Ctrl + Alt + Shift + Y**. With the latter, Print Screen also works when the Windows binding is off.
 
@@ -23,7 +23,7 @@ Choosing **Print Screen** can turn off the Windows Snipping Tool binding for tha
 
 Left-click the tray icon or press the capture shortcut. All monitors dim. Drag a rectangle on any screen. The annotation toolbar follows the lower-right corner of the selection. Drag the handles to resize it or drag empty space inside it with Select to move it.
 
-![Region selection with a raw mouse path and a smoothed freehand arrow](docs/images/capture.png)
+![Region selection with a raw mouse path, a smoothed freehand arrow and the open brush palette](docs/images/capture.png)
 
 - Use the pen, highlighter, line, rectangle or freehand arrow.
 - Choose **T**, click and type. **Shift + Enter** inserts a line. **Enter** selects the finished text. Move it by dragging, resize it at the corners and rotate it with the upper handle. These transforms apply only to text. Double-click to edit.
