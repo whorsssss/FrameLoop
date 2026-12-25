@@ -1,0 +1,91 @@
+name: Windows build
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      RUSTUP_TOOLCHAIN: 1.88-x86_64-pc-windows-gnu
+      FFMPEG: ffmpeg-n9.1-latest-win64-lgpl-9.1
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust
+        run: rustup toolchain install $env:RUSTUP_TOOLCHAIN --profile minimal
+      - name: Download FFmpeg
+        run: |
+          $base = "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest"
+          curl.exe -fsSL --retry 3 -o "$env:FFMPEG.zip" "$base/$env:FFMPEG.zip"
+          if ($LASTEXITCODE) { throw "FFmpeg download failed" }
+          curl.exe -fsSL --retry 3 -o checksums.sha256 "$base/checksums.sha256"
+          if ($LASTEXITCODE) { throw "Checksum download failed" }
+          $line = Get-Content checksums.sha256 | Where-Object { $_.EndsWith("  $env:FFMPEG.zip") }
+          $hash = (Get-FileHash "$env:FFMPEG.zip" -Algorithm SHA256).Hash
+          if (-not $line -or $line.Split(" ")[0] -ne $hash) { throw "FFmpeg checksum mismatch" }
+          Expand-Archive "$env:FFMPEG.zip" ffmpeg
+      - name: Build
+        run: cargo build --release --locked
+      - name: Assemble the package
+        run: |
+          $version = (Get-Content tauri.conf.json | ConvertFrom-Json).version
+          $dir = "dist/FrameLoop-$version-Windows-x64"
+          New-Item -ItemType Directory $dir | Out-Null
+          $loader = Get-ChildItem "$HOME/.cargo/registry/src/*/webview2-com-sys-*/x64/WebView2Loader.dll" | Select-Object -First 1
+          Copy-Item target/release/FrameLoop.exe, $loader, "ffmpeg/$env:FFMPEG/bin/ffmpeg.exe" $dir
+          Copy-Item "ffmpeg/$env:FFMPEG/LICENSE.txt" "$dir/FFmpeg-LICENSE.txt"
+          Copy-Item ui/fonts/OFL.txt "$dir/Caveat-LICENSE.txt"
+          Copy-Item packaging/THIRD-PARTY.txt $dir
+          & "$dir/ffmpeg.exe" -hide_banner -version | Set-Content "$dir/FFmpeg-version.txt"
+          "PACKAGE=$((Resolve-Path $dir).Path)" >> $env:GITHUB_ENV
+          "VERSION=$version" >> $env:GITHUB_ENV
+      - name: Unit tests
+        run: |
+          $env:PATH = "$env:PACKAGE;$env:PATH"
+          cargo test --release --locked
+      - name: Run the packaged app
+        run: |
+          # Only Windows itself on PATH, as on a computer without developer tools.
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+          $work = New-Item -ItemType Directory "$env:RUNNER_TEMP/smoke"
+          $app = Start-Process "$env:PACKAGE/FrameLoop.exe" "--smoke" -WorkingDirectory $work -PassThru
+          if (-not $app.WaitForExit(120000)) {
+            $app.Refresh()
+            Write-Host "Window title: $($app.MainWindowTitle)"
+            $app.Kill()
+            throw "The app did not finish its self-check"
+          }
+          if (-not (Test-Path "$work/FrameLoop.smoke")) { throw "Self-check failed" }
+          Write-Host "Self-check passed: $(Get-Content "$work/FrameLoop.smoke")"
+      - name: Create the ZIP
+        run: Compress-Archive "$env:PACKAGE/*" "dist/FrameLoop-$env:VERSION-Windows-x64.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FrameLoop-Windows-x64
+          path: dist/*.zip
+          compression-level: 0
+          if-no-files-found: error
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: FrameLoop-Windows-x64
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          test -f "FrameLoop-${TAG#v}-Windows-x64.zip"
+          gh release create "$TAG" ./*.zip --repo "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" --generate-notes

@@ -8,10 +8,9 @@ Capture a region on any monitor, draw while recording, then trim and share the r
 
 ## Install
 
-1. Extract the Windows ZIP into a permanent folder. Keep **FrameLoop.exe** and **WebView2Loader.dll** together. The computer needs the Microsoft Edge WebView2 Runtime.
-2. For GIF and WebM recording, install [FFmpeg](https://ffmpeg.org/download.html) with GIF and libvpx-vp9 support. Put **ffmpeg.exe** beside the app or on PATH. Restart FrameLoop after changing PATH. Still captures work without FFmpeg.
-3. Run **FrameLoop.exe**. The interface is in English.
-4. Choose a capture shortcut and click the check mark to apply it and launch at sign-in. To try a capture first, click the selection icon at the lower left.
+1. Extract the Windows ZIP into a permanent folder. Keep all the files together. FFmpeg is included, so GIF and WebM recording work right away. Windows 11 and most Windows 10 computers already have the required [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/).
+2. Run **FrameLoop.exe**. The app is not code-signed, so Windows SmartScreen may show a warning. Click **More info**, then **Run anyway**.
+3. Choose a capture shortcut and click the check mark to apply it and launch at sign-in. To try a capture first, click the selection icon at the lower left.
 
 <img src="docs/images/settings.png" width="664" alt="Keyboard shortcut settings">
 

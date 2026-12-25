@@ -1,0 +1,16 @@
+FrameLoop ships with these third-party components.
+
+FFmpeg (ffmpeg.exe)
+  A separate program that FrameLoop runs to encode and decode recordings.
+  License: see FFmpeg-LICENSE.txt. Exact version and build options: FFmpeg-version.txt.
+  Unmodified LGPL build from https://github.com/BtbN/FFmpeg-Builds
+  Source code: https://git.ffmpeg.org/ffmpeg.git
+  You may replace ffmpeg.exe with another build that supports GIF and libvpx-vp9.
+
+Caveat (embedded in FrameLoop.exe)
+  License: SIL Open Font License 1.1, see Caveat-LICENSE.txt.
+  https://github.com/googlefonts/caveat
+
+WebView2Loader.dll
+  Copyright Microsoft Corporation. Part of the Microsoft Edge WebView2 SDK.
+  https://developer.microsoft.com/microsoft-edge/webview2/
