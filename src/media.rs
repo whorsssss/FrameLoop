@@ -331,7 +331,7 @@ impl Job {
         let status = decoder.wait()?;
         decode?;
         if !status.success() || out.decoded.index.is_empty() {
-            return Err(io::Error::other("Ошибка предпросмотра"));
+            return Err(io::Error::other("Could not preview the recording"));
         }
         Ok(out)
     }

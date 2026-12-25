@@ -135,7 +135,6 @@ unsafe fn tray(h: HWND, cmd: u32) {
     Shell_NotifyIconW(cmd, &t);
     DestroyIcon(t.hIcon);
 }
-static ENGLISH: AtomicBool = AtomicBool::new(false);
 const SHOW_SETTINGS: u32 = WM_APP + 3;
 fn feedback(idea: bool) -> Res<()> {
     let url = if idea {
@@ -163,16 +162,7 @@ unsafe fn show_menu(h: HWND) {
     if menu.is_null() {
         return;
     }
-    let labels = if ENGLISH.load(SeqCst) {
-        ["Settings", "Report a bug", "Suggest an improvement", "Exit"]
-    } else {
-        [
-            "Настройки",
-            "Сообщить об ошибке",
-            "Предложить улучшение",
-            "Выйти",
-        ]
-    };
+    let labels = ["Settings", "Report a bug", "Suggest an improvement", "Exit"];
     for (index, label) in labels.iter().enumerate() {
         if index == 3 {
             AppendMenuW(menu, MF_SEPARATOR, 0, null());
@@ -340,7 +330,7 @@ fn err(e: impl std::fmt::Display) -> String {
 }
 type Res<T> = Result<T, String>;
 fn settings() -> Value {
-    json!({"old":OLD.load(SeqCst),"oldName":keys(OLD.load(SeqCst) as u32/256,OLD.load(SeqCst) as u32%256),"ready":READY.load(SeqCst),"snip":snip(),"english":ENGLISH.load(SeqCst),"num":number(),"active":ACTIVE.load(SeqCst),"key":COMBO.load(SeqCst),"startup":std::env::args().any(|s|s=="--startup")&&ACTIVE.load(SeqCst),"fps":fs::read_to_string(config().join("fps")).ok().and_then(|s|s.parse::<usize>().ok()).unwrap_or(12).clamp(1,30),"smoke":SMOKE.load(SeqCst)})
+    json!({"old":OLD.load(SeqCst),"oldName":keys(OLD.load(SeqCst) as u32/256,OLD.load(SeqCst) as u32%256),"ready":READY.load(SeqCst),"snip":snip(),"num":number(),"active":ACTIVE.load(SeqCst),"key":COMBO.load(SeqCst),"startup":std::env::args().any(|s|s=="--startup")&&ACTIVE.load(SeqCst),"fps":fs::read_to_string(config().join("fps")).ok().and_then(|s|s.parse::<usize>().ok()).unwrap_or(12).clamp(1,30),"smoke":SMOKE.load(SeqCst)})
 }
 #[tauri::command]
 fn control(window: WebviewWindow, cmd: String, value: u32) -> Res<Value> {
@@ -373,14 +363,6 @@ fn control(window: WebviewWindow, cmd: String, value: u32) -> Res<Value> {
             },
             SeqCst,
         ),
-        "language" => {
-            fs::write(
-                config().join("language"),
-                if value == 1 { "en" } else { "ru" },
-            )
-            .map_err(err)?;
-            ENGLISH.store(value == 1, SeqCst);
-        }
         "bug" | "idea" => {
             feedback(cmd == "idea")?;
         }
@@ -392,10 +374,10 @@ fn control(window: WebviewWindow, cmd: String, value: u32) -> Res<Value> {
             let old = value >> 12;
             let value = value & 4095;
             if old != 0 && (old == value || (value == 1881 && old == 44)) {
-                return Err("Выберите разные клавиши".into());
+                return Err("Choose different shortcuts".into());
             }
             if !READY.load(SeqCst) || !matches!(value, 44 | 1881 | 3155) {
-                return Err("Перехват клавиш недоступен".into());
+                return Err("Global shortcuts are unavailable".into());
             }
             if value == 44 && snip() {
                 let path = config().join("snip-before");
@@ -404,25 +386,25 @@ fn control(window: WebviewWindow, cmd: String, value: u32) -> Res<Value> {
                 }
                 if !set_snip(false) {
                     return Err(
-                        "Windows не разрешила изменение. Выберите Ctrl + Alt + Shift + Y.".into(),
+                        "Windows blocked the change. Choose Ctrl + Alt + Shift + Y.".into(),
                     );
                 }
             }
             fs::write(config().join("old"), old.to_string()).map_err(err)?;
             OLD.store(old as _, SeqCst);
             if !apply(true, value / 256, value % 256) {
-                return Err("Ошибка записи автозапуска".into());
+                return Err("Could not enable startup".into());
             }
             TEST.store(false, SeqCst);
         }
         "reset" => {
             if !apply(false, 0, 0) {
-                return Err("Не удалось отключить автозапуск".into());
+                return Err("Could not disable startup".into());
             }
             let path = config().join("snip-before");
             if let Ok(s) = fs::read_to_string(&path) {
                 if !set_snip(s.trim() == "1") {
-                    return Err("Не удалось вернуть параметры Windows".into());
+                    return Err("Could not restore Windows settings".into());
                 }
                 let _ = fs::remove_file(path);
             }
@@ -527,7 +509,7 @@ fn area(s: &Session, [x, y, w, h]: [i32; 4]) -> Res<R> {
         || x.saturating_add(w) > s.desktop.2
         || y.saturating_add(h) > s.desktop.3
     {
-        return Err("Проверьте рамку выделения".into());
+        return Err("Check the selected region".into());
     }
     Ok(R(x, y, w, h))
 }
@@ -558,7 +540,7 @@ fn record_area(window: WebviewWindow, region: [i32; 4], fps: usize) -> Res<()> {
     if unsafe { SetWindowDisplayAffinity(hwnd, 0x11) } == 0 && py < y + h && py + b > y {
         place(&window, d)?;
         reveal(&window)?;
-        return Err("Оставьте место для таймера сверху или снизу".into());
+        return Err("Leave room for the timer above or below the selection".into());
     }
     let border = match border::Border::open(r, d, z, true) {
         Ok(b) => b,
@@ -586,7 +568,7 @@ fn record_area(window: WebviewWindow, region: [i32; 4], fps: usize) -> Res<()> {
 fn live_mode(window: WebviewWindow, enabled: bool) -> Res<Value> {
     let s = state();
     if s.job.is_none() {
-        return Err("Нет записи".into());
+        return Err("No recording".into());
     }
     let t = s.timer;
     let r = s.recording;
@@ -601,7 +583,7 @@ fn live_mode(window: WebviewWindow, enabled: bool) -> Res<Value> {
     if enabled
         && unsafe { SetWindowDisplayAffinity(window.hwnd().map_err(err)?.0 as HWND, 0x11) } == 0
     {
-        return Err("Windows не поддерживает исключение панели из захвата".into());
+        return Err("Windows cannot exclude the toolbar from capture".into());
     }
     place(&window, if enabled { whole } else { t })?;
     Ok(json!([
@@ -618,7 +600,7 @@ static LIVE: std::sync::LazyLock<Mutex<Arc<Vec<u8>>>> = std::sync::LazyLock::new
 #[tauri::command]
 fn live_layer(request: Request<'_>) -> Res<()> {
     let InvokeBody::Raw(data) = request.body() else {
-        return Err("Слой".into());
+        return Err("Layer".into());
     };
     *LIVE.lock().unwrap() = Arc::new(data.clone());
     Ok(())
@@ -630,9 +612,9 @@ fn stop_record() -> Res<Value> {
     let f = s
         .job
         .take()
-        .ok_or("Нет записи")?
+        .ok_or("No recording")?
         .join()
-        .map_err(|_| "Ошибка записи")?
+        .map_err(|_| "Recording failed")?
         .map_err(err)?;
     *LIVE.lock().unwrap() = Arc::default();
     let data = json!([f.w, f.h, f.fps, f.index.len()]);
@@ -644,7 +626,7 @@ fn pixels(index: usize, decoded: bool) -> Res<Response> {
     let s = state();
     let mut data = if let Some(src) = &s.source {
         if decoded {
-            s.result.as_ref().ok_or("Подготовка")?.decoded.get(index)
+            s.result.as_ref().ok_or("Preparing")?.decoded.get(index)
         } else {
             src.get(index)
         }
@@ -662,7 +644,7 @@ fn pixels(index: usize, decoded: bool) -> Res<Response> {
 #[tauri::command]
 fn overlay(request: Request<'_>) -> Res<()> {
     let InvokeBody::Raw(data) = request.body() else {
-        return Err("Неверный слой".into());
+        return Err("Invalid layer".into());
     };
     state().layer = Arc::new(data.clone());
     Ok(())
@@ -676,9 +658,9 @@ fn encode(start: usize, end: usize, fps: usize, format: String, generation: u64)
     if end == 0 {
         return Ok(());
     }
-    let src = s.source.clone().ok_or("Нет записи")?;
+    let src = s.source.clone().ok_or("No recording")?;
     if end > src.index.len() || start >= end || !(1..=30).contains(&fps) {
-        return Err("Неверный диапазон".into());
+        return Err("Invalid range".into());
     }
     s.cancel = Arc::default();
     let job = Job {
@@ -720,12 +702,12 @@ fn export(window: WebviewWindow, region: [i32; 4], copy: bool, generation: u64) 
     let mut s = state();
     if s.source.is_some() {
         if s.generation != generation {
-            return Err("Идёт пересчёт".into());
+            return Err("Recalculating".into());
         }
-        let p = s.result.as_mut().ok_or("Дождитесь расчёта")?;
+        let p = s.result.as_mut().ok_or("Wait for encoding to finish")?;
         if copy {
             if !clip(hwnd, Some(&p.path), None) {
-                return Err("Буфер занят".into());
+                return Err("Clipboard is busy".into());
             }
             p.keep = true
         } else if let Some(path) = dialog(hwnd, p.path.extension().unwrap().to_str().unwrap()) {
@@ -750,7 +732,7 @@ fn export(window: WebviewWindow, region: [i32; 4], copy: bool, generation: u64) 
             return Ok(false);
         };
         if !ok {
-            return Err("Не удалось экспортировать снимок".into());
+            return Err("Could not export the screenshot".into());
         }
     }
     Ok(true)
@@ -758,10 +740,6 @@ fn export(window: WebviewWindow, region: [i32; 4], copy: bool, generation: u64) 
 fn main() {
     let smoke = std::env::args().any(|s| s == "--smoke");
     SMOKE.store(smoke, SeqCst);
-    ENGLISH.store(
-        !smoke && fs::read_to_string(config().join("language")).is_ok_and(|s| s.trim() == "en"),
-        SeqCst,
-    );
     unsafe {
         if !smoke {
             let old = FindWindowW(wide("FrameLoop.Tauri.2").as_ptr(), null());

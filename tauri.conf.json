@@ -1,1 +1,1 @@
-{"productName":"FrameLoop","version":"2.4.2","identifier":"studio.whoo.frameloop","build":{"frontendDist":"ui"},"app":{"withGlobalTauri":true,"windows":[]},"bundle":{"active":false}}
+{"productName":"FrameLoop","version":"2.5.0","identifier":"studio.whoo.frameloop","build":{"frontendDist":"ui"},"app":{"withGlobalTauri":true,"windows":[]},"bundle":{"active":false}}

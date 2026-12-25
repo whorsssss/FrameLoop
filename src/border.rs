@@ -106,7 +106,7 @@ unsafe fn create(r: R, desktop: R, t: i32, visible: bool) -> Res<HWND> {
         DeleteObject(hole);
         if !ok || SetWindowRgn(h, outer, 0) == 0 {
             DeleteObject(outer);
-            return Err("Не удалось построить рамку записи".into());
+            return Err("Could not draw the recording border".into());
         }
         if visible {
             ShowWindow(h, SW_SHOWNOACTIVATE);
